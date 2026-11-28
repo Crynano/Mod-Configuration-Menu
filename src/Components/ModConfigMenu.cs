@@ -114,12 +114,8 @@ namespace ModConfigMenu
                     SingletonMonoBehaviour<TooltipFactory>.Instance.transform);
                 _customTooltip = instObject.AddComponent<CustomTooltip>();
                 _customTooltip.name = $"Crynano's " + nameof(CustomTooltip);
-                FontLanguageSyncronizer.AddToAll(instObject);
                 _customTooltip.gameObject.SetActive(false);
             }
-
-            // Unity 6 can't render the bundle's font, use the game's.
-            FontLanguageSyncronizer.AddToAll(gameObject);
 
             ColorUtility.TryParseHtmlString(QUASI_COLOR_STANDARD, out QuasiStandardColor);
         }

@@ -1,4 +1,5 @@
 ﻿using MGSC;
+using System;
 using TMPro;
 using UnityEngine;
 
@@ -19,8 +20,13 @@ namespace ModConfigMenu.Components
         {
             if (label != null) return;
             var textBox = GetComponentInChildren<TextMeshProUGUI>(true);
-            textBox.textWrappingMode = TextWrappingModes.Normal;
-            textBox.overflowMode = TextOverflowModes.Overflow;
+            // Unity 6's TMP doesn't keep the bundle's word wrap, older TMP has no textWrappingMode.
+            var wrapping = typeof(TMP_Text).GetProperty("textWrappingMode");
+            if (wrapping != null)
+            {
+                wrapping.SetValue(textBox, Enum.Parse(wrapping.PropertyType, "Normal"));
+                textBox.overflowMode = TextOverflowModes.Overflow;
+            }
             label = textBox.gameObject.AddComponent<LocalizableLabel>();
             label._textMeshPro = textBox;
             label._labelContext = TextContext.None;
