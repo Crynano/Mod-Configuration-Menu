@@ -19,6 +19,8 @@ namespace ModConfigMenu.Components
         {
             if (label != null) return;
             var textBox = GetComponentInChildren<TextMeshProUGUI>(true);
+            textBox.textWrappingMode = TextWrappingModes.Normal;
+            textBox.overflowMode = TextOverflowModes.Overflow;
             label = textBox.gameObject.AddComponent<LocalizableLabel>();
             label._textMeshPro = textBox;
             label._labelContext = TextContext.None;

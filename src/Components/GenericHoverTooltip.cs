@@ -29,9 +29,8 @@ namespace ModConfigMenu
             {
                 _createdTooltip = true;
                 //SingletonMonoBehaviour<TooltipFactory>.Instance.ShowSimpleTextTooltip(_tooltipText);
-                Vector3[] corners = new Vector3[4];
-                ((RectTransform)this.transform).GetLocalCorners(corners);
-                var offset = this.transform.TransformPoint(corners[0]);
+                var rect = ((RectTransform)this.transform).rect;
+                var offset = this.transform.TransformPoint(new Vector3(rect.xMin, rect.yMin, 0f));
                 this._tooltip.Show(offset, _tooltipText);
                 // Disable annoying shit. But not needed for thios
                 SingletonMonoBehaviour<UI>.Instance._clickOnBackgroundHandler.gameObject.SetActive(false);

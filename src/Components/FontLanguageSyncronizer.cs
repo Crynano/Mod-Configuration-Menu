@@ -8,6 +8,17 @@ namespace ModConfigMenu.Components
     public class FontLanguageSyncronizer : MonoBehaviour
     {
         private TextMeshProUGUI textObject;
+
+        public static void AddToAll(GameObject root)
+        {
+            if (root == null) return;
+            foreach (var text in root.GetComponentsInChildren<TextMeshProUGUI>(true))
+            {
+                if (text.GetComponent<FontLanguageSyncronizer>() == null)
+                    text.gameObject.AddComponent<FontLanguageSyncronizer>();
+            }
+        }
+
         void Awake()
         {
             textObject = GetComponent<TextMeshProUGUI>();
