@@ -88,8 +88,6 @@ namespace ModConfigMenu
         public static string GetAssetsByVersion()
         {
             var gameVersion = Application.version;
-            var unityVersion = Application.unityVersion;
-            Logger.LogDebug($"Game Version: {gameVersion}, Unity Version: {unityVersion}");
             if (gameVersion.Contains("1.0"))
             {
                 return MCM_FILERESOURCE_FILENAME;
