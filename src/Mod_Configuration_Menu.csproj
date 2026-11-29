@@ -75,10 +75,6 @@
 		<Reference Include="UnityEngine.UIModule">
 		  <HintPath>$(ManagedPath)UnityEngine.UIModule.dll</HintPath>
 		</Reference>
-		<Reference Include="netstandard" Condition="Exists('$(ManagedPath)netstandard.dll')">
-		  <HintPath>$(ManagedPath)netstandard.dll</HintPath>
-		  <Private>False</Private>
-		</Reference>
 	</ItemGroup>
 	<ItemGroup>
 		<PackageReference Include="BepInEx.AssemblyPublicizer.MSBuild" Version="0.4.2">
