@@ -106,7 +106,7 @@ namespace ModConfigMenu
                 _resetDefaultButton.onClick.AddListener(ResetCurrentMod);
             }
 
-            var tooltipToInstantiate = Importer.LoadFileFromBundle<GameObject>(Plugin.MCM_FILERESOURCE_FILENAME, "CustomTooltipMessage");
+            var tooltipToInstantiate = Importer.LoadFileFromBundle<GameObject>(Plugin.GetAssetsByVersion(), "CustomTooltipMessage");
 
             if (tooltipToInstantiate != null)
             {
