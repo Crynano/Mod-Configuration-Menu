@@ -17,11 +17,12 @@ namespace ModConfigMenu
         public readonly static string MCMConfigPath = Path.Combine(AllModsConfigPath, "MCM");
 
         public const string MCM_CONTROLLED_SUFFIX = "_mcm";
-        
+
         public const string MCM_EMBEDDEDRESOURCE_FILENAME = "ModConfigMenu.mcmassets";
-        
+
         public const string MCM_FILERESOURCE_FILENAME = "mcmassets";
-        
+        public const string MCM_FILERESOURCE_FILENAME_UNITY6 = "mcmassets6";
+
         [Hook(ModHookType.BeforeBootstrap)]
         public static void BeforeBootstrap(IModContext context)
         {
@@ -32,7 +33,7 @@ namespace ModConfigMenu
         public static void MainMenuButton(IModContext context)
         {
             LocalizationHelper.AddKeyToAllDictionaries("ui.mods.desc", "MODS");
-            
+
             Logger.LogDebug("Main Menu Started");
 
             var mainMenu = GameObject.FindObjectOfType<MainMenuScreen>(true);
@@ -40,7 +41,7 @@ namespace ModConfigMenu
             var buttonPrefab = menuButtons.GetChild(0);
             var myButtonInstance = GameObject.Instantiate(buttonPrefab, menuButtons);
             myButtonInstance.SetSiblingIndex(1);
-            
+
             var mainMenuModsCommonButton = myButtonInstance.GetComponent<CommonButton>();
             mainMenuModsCommonButton.ChangeLabel("ui.mods.desc");
             mainMenuModsCommonButton.OnClick -= mainMenu.StartGameBtnOnClick;
@@ -62,21 +63,21 @@ namespace ModConfigMenu
             if (string.IsNullOrEmpty(path)) return null;
             if (path.Contains(nameof(ModConfigMenu)))
             {
-                var mcm = Importer.LoadFileFromBundle<GameObject>(MCM_FILERESOURCE_FILENAME, "MCM");
+                var mcm = Importer.LoadFileFromBundle<GameObject>(GetAssetsByVersion(), "MCM");
                 mcm.AddComponent<ModConfigMenu>();
                 mcm.gameObject.SetActive(false);
                 return mcm;
             }
             else if (path.Contains(nameof(ColorPickerController)))
             {
-                var colorPickerRoot = Importer.LoadFileFromBundle<GameObject>(MCM_FILERESOURCE_FILENAME, "ColorPickerRoot");
+                var colorPickerRoot = Importer.LoadFileFromBundle<GameObject>(GetAssetsByVersion(), "ColorPickerRoot");
                 colorPickerRoot.AddComponent<ColorPickerController>();
                 colorPickerRoot.SetActive(false);
                 return colorPickerRoot;
             }
             else if (path.Contains(nameof(ChangeModConfirmationPanel)))
             {
-                var saveModConfirmPanel = Importer.LoadFileFromBundle<GameObject>(MCM_FILERESOURCE_FILENAME, "SaveModConfirmPanel");
+                var saveModConfirmPanel = Importer.LoadFileFromBundle<GameObject>(GetAssetsByVersion(), "SaveModConfirmPanel");
                 saveModConfirmPanel.AddComponent<ChangeModConfirmationPanel>();
                 saveModConfirmPanel.gameObject.SetActive(false);
                 return saveModConfirmPanel;
@@ -84,31 +85,17 @@ namespace ModConfigMenu
             return null;
         }
 
-        private static object LoadFromEmbeddedResource(string path)
+        public static string GetAssetsByVersion()
         {
-            if (string.IsNullOrEmpty(path)) return null;
-            if (path.Contains(nameof(ModConfigMenu)))
+            var gameVersion = Application.version;
+            if (gameVersion.Contains("1.0"))
             {
-                var mcm = Importer.LoadFileFromMemory<GameObject>(MCM_EMBEDDEDRESOURCE_FILENAME, "MCM");
-                mcm.AddComponent<ModConfigMenu>();
-                mcm.gameObject.SetActive(false);
-                return mcm;
+                return MCM_FILERESOURCE_FILENAME;
             }
-            else if (path.Contains(nameof(ColorPickerController)))
+            else
             {
-                var obj = Importer.LoadFileFromMemory<GameObject>(MCM_EMBEDDEDRESOURCE_FILENAME, "ColorPickerRoot");
-                obj.AddComponent<ColorPickerController>();
-                obj.SetActive(false);
-                return obj;
+                return MCM_FILERESOURCE_FILENAME_UNITY6;
             }
-            else if (path.Contains(nameof(ChangeModConfirmationPanel)))
-            {
-                var obj = Importer.LoadFileFromMemory<GameObject>(MCM_EMBEDDEDRESOURCE_FILENAME, "SaveModConfirmPanel");
-                obj.AddComponent<ChangeModConfirmationPanel>();
-                obj.gameObject.SetActive(false);
-                return obj;
-            }
-            return null;
         }
     }
 }

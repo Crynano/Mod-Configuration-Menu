@@ -1,6 +1,6 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <TargetFramework>net48</TargetFramework>
+    <TargetFramework>netstandard21</TargetFramework>
     <OutputType>Library</OutputType>
     <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
 	  <VersionPrefix>1.0.0</VersionPrefix>
@@ -11,16 +11,28 @@
 		<SteamId>3469678797</SteamId>
 	</PropertyGroup>
 	<PropertyGroup>
-		<GAME_PATH>D:\SteamLibrary\steamapps\common\Quasimorph</GAME_PATH>
+		<GAME_NAME>Quasimorph</GAME_NAME>
+		<GAME_PATH Condition="!Exists('$(GAME_PATH)')">$([MSBuild]::GetRegistryValueFromView('HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\Steam App $(GAME_STEAM_ID)', 'InstallLocation', null, RegistryView.Registry64, RegistryView.Registry32))</GAME_PATH>
+		<_SteamLibraryPath>$([MSBuild]::GetRegistryValueFromView('HKEY_CURRENT_USER\SOFTWARE\Valve\Steam', 'SteamPath', null, RegistryView.Registry32))</_SteamLibraryPath>
+		<GAME_PATH Condition="!Exists('$(GAME_PATH)') AND '$(_SteamLibraryPath)' != ''">$(_SteamLibraryPath)\steamapps\common\$(GAME_NAME)</GAME_PATH>
+		<GAME_PATH Condition="!Exists('$(GAME_PATH)')">C:\Program Files\Steam\steamapps\common\$(GAME_NAME)</GAME_PATH>
+		<GAME_PATH Condition="!Exists('$(GAME_PATH)')">C:\Program Files (x86)\Steam\steamapps\common\$(GAME_NAME)</GAME_PATH>
+		<GAME_PATH Condition="!Exists('$(GAME_PATH)')">D:\SteamLibrary\steamapps\common\$(GAME_NAME)</GAME_PATH>
 		<WorkshopPath>$(GAME_PATH)\..\..\workshop\content\2059170\$(SteamId)\</WorkshopPath>
 		<ManagedPath>$(GAME_PATH)\$(GAME_NAME)_Data\Managed\</ManagedPath>
+		<AssemblyVersion>$(VersionPrefix)</AssemblyVersion>
+		<PackageFolder>$(ProjectDir)../package/</PackageFolder>
 	</PropertyGroup>
 	<ItemGroup>
 	  <Compile Remove="Move To Root\**" />
 	  <EmbeddedResource Remove="Move To Root\**" />
 	  <None Remove="Move To Root\**" />
 	  <None Remove="mcmassets" />
+	  <None Remove="mcmassets6" />
 	  <Content Include="mcmassets">
+	    <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+	  </Content>
+	  <Content Include="mcmassets6">
 	    <CopyToOutputDirectory>Always</CopyToOutputDirectory>
 	  </Content>
 	</ItemGroup>
@@ -32,12 +44,6 @@
 		<Reference Include="Assembly-CSharp" publicize="true">
 			<HintPath>$(ManagedPath)Assembly-CSharp.dll</HintPath>
 			<Private>False</Private>
-		</Reference>
-		<Reference Include="Rewired_Core">
-		  <HintPath>$(ManagedPath)Rewired_Core.dll</HintPath>
-		</Reference>
-		<Reference Include="Rewired_Windows">
-		  <HintPath>$(ManagedPath)Rewired_Windows.dll</HintPath>
 		</Reference>
 		<Reference Include="Unity.TextMeshPro">
 		  <HintPath>$(ManagedPath)Unity.TextMeshPro.dll</HintPath>
@@ -93,7 +99,7 @@
 			<WorkshopSourceFile Include="$(WorkshopPath)*.*" />
 			<PackageRemoveFiles Include="$(PackageFolder)$(TargetName)/*.pdb" />
 		</ItemGroup>
-		<Exec Command="@echo off&#xA;set deployDir=&quot;$(WorkshopPath)&quot;&#xA;&#xA;xcopy /f /y &quot;../modmanifest.json&quot; &quot;$(TargetDir)&quot;&#xA;&#xA;if '$(SteamId)'=='' (echo SteamId in project not set.  Aborting Workshop Deployment &amp;&amp; exit)&#xA;echo deploying to %25deployDir%25&#xA;&#xA;mkdir &quot;$(WorkshopPath)&quot;&#xA;&#xA;xcopy /f /y &quot;$(ProjectDir)../media/thumbnail.png&quot; %25deployDir%25&#xA;xcopy /f /y &quot;$(ProjectDir)../modmanifest.json&quot; %25deployDir%25&#xA;xcopy /f /y &quot;$(TargetDir)$(TargetName).*&quot; %25deployDir%25&#xA;xcopy /f /y &quot;$(TargetDir)mcmassets.*&quot; %25deployDir%25&#xA;" />
+		<Exec Command="@echo off&#xA;set deployDir=&quot;$(WorkshopPath)&quot;&#xA;&#xA;xcopy /f /y &quot;../modmanifest.json&quot; &quot;$(TargetDir)&quot;&#xA;&#xA;if '$(SteamId)'=='' (echo SteamId in project not set.  Aborting Workshop Deployment &amp;&amp; exit)&#xA;echo deploying to %25deployDir%25&#xA;&#xA;mkdir &quot;$(WorkshopPath)&quot;&#xA;&#xA;xcopy /f /y &quot;$(ProjectDir)../media/thumbnail.png&quot; %25deployDir%25&#xA;xcopy /f /y &quot;$(ProjectDir)../modmanifest.json&quot; %25deployDir%25&#xA;xcopy /f /y &quot;$(TargetDir)$(TargetName).*&quot; %25deployDir%25&#xA;xcopy /f /y &quot;$(TargetDir)mcmassets.*&quot; %25deployDir%25&#xD;&#xA;xcopy /f /y &quot;$(TargetDir)mcmassets6.*&quot; %25deployDir%25&#xA;" />
 	</Target>
 	<Target Condition="'$(SteamId)'!=''" Name="PostBuildPackage" AfterTargets="PostBuildEvent">
 		<ItemGroup>
