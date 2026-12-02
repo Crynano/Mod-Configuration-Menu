@@ -4,6 +4,7 @@ using ModConfigMenu.Contracts;
 using ModConfigMenu.Implementations;
 using ModConfigMenu.Services;
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Globalization;
@@ -47,6 +48,8 @@ namespace ModConfigMenu
 
         private Button _saveButton;
 
+        private CommonButton _backButton;
+
         private ModConfig lastActiveMod = null;
         private Transform lastActiveModRoot = null;
 
@@ -79,7 +82,7 @@ namespace ModConfigMenu
             headerPrefab.SetActive(false);
 
             var bbPrefab = gameSettingsScreen.transform.Find("BackButton");
-            var _backButton = GameObject.Instantiate(bbPrefab, transform).GetComponent<CommonButton>();
+            _backButton = CopyBackButton(bbPrefab);
             if (_backButton != null)
                 _backButton.OnClick += delegate { UI.Back(); };
 
@@ -103,7 +106,7 @@ namespace ModConfigMenu
                 _resetDefaultButton.onClick.AddListener(ResetCurrentMod);
             }
 
-            var tooltipToInstantiate = Importer.LoadFileFromBundle<GameObject>(Plugin.MCM_FILERESOURCE_FILENAME, "CustomTooltipMessage");
+            var tooltipToInstantiate = Importer.LoadFileFromBundle<GameObject>(Plugin.GetAssetsByVersion(), "CustomTooltipMessage");
 
             if (tooltipToInstantiate != null)
             {
@@ -115,6 +118,32 @@ namespace ModConfigMenu
             }
 
             ColorUtility.TryParseHtmlString(QUASI_COLOR_STANDARD, out QuasiStandardColor);
+        }
+
+        private CommonButton CopyBackButton(Transform source)
+        {
+            var holder = new GameObject("MCMBackButtonCopy");
+            holder.SetActive(false);
+            var copy = GameObject.Instantiate(source, holder.transform);
+            // The settings back button may already hold its key icon.
+            foreach (var icon in copy.GetComponentsInChildren<HotkeyIcon>(true))
+                DestroyImmediate(icon.gameObject);
+            copy.SetParent(transform, false);
+            Destroy(holder);
+            return copy.GetComponent<CommonButton>();
+        }
+
+        public void OnEnable()
+        {
+            StartCoroutine(AlignBackButton());
+        }
+
+        private IEnumerator AlignBackButton()
+        {
+            // Caption alignment needs the layout built first.
+            yield return null;
+            if (_backButton is HotkeyButton hotkey && SingletonMonoBehaviour<InputController>.Instance != null)
+                hotkey.OnInputModeChanged(SingletonMonoBehaviour<InputController>.Instance.Mode);
         }
 
         public void Start()
@@ -129,6 +158,7 @@ namespace ModConfigMenu
         private void CreateButtonsForEveryMod()
         {
             var orderedModList = ModConfigManager.ModsList.OrderBy(x => x).ToList();
+            var buttons = new List<KeyValuePair<Toggle, string>>();
             foreach (var modName in orderedModList)
             {
                 GameObject modButton = null;
@@ -138,11 +168,14 @@ namespace ModConfigMenu
                     modButton.name = $"[{modName.Replace(" ", string.Empty)}]";
 
                     var objectButton = modButton.GetComponent<Toggle>();
+                    buttons.Add(new KeyValuePair<Toggle, string>(objectButton, modName));
                     objectButton.GetComponentInChildren<TextMeshProUGUI>().text = modName.ColorFirstLetter(Colors.White);
                     objectButton.onValueChanged.AddListener(selected =>
                     {
                         objectButton.transform.Find("Selected").gameObject.SetActive(selected);
-                        SwitchToMod(modName);
+                        // Only switch on select, the deselected one fires too.
+                        if (selected)
+                            SwitchToMod(modName);
                     });
                     modButton.SetActive(true);
                 }
@@ -153,6 +186,9 @@ namespace ModConfigMenu
                         $"\n{ex.StackTrace}");
                 }
             }
+            var shownMod = buttons.FirstOrDefault(b => b.Key != null && b.Key.isOn);
+            if (shownMod.Value != null)
+                SwitchToMod(shownMod.Value);
         }
 
         private void SwitchToMod(string modName)
@@ -200,6 +236,9 @@ namespace ModConfigMenu
             var sliderObject = rangeButtonPrefab.transform.Find("Slider").Find("RangeComponent").gameObject;
             var sliderComponent = sliderObject.GetComponent<Slider>();
 
+            // SliderWrapper uses its fields on Awake, set them first.
+            bool wasActive = sliderObject.activeSelf;
+            sliderObject.SetActive(false);
             SliderWrapper mgscSliderComponent = sliderObject.AddComponent<SliderWrapper>();
             mgscSliderComponent._visibleMode = SliderWrapper.VisibleMode.WholeNumbers;
             mgscSliderComponent._slider = sliderComponent;
@@ -207,7 +246,7 @@ namespace ModConfigMenu
             mgscSliderComponent._valueText = sliderObject.transform.parent.Find("SliderValue").Find("Value").GetComponent<TextMeshProUGUI>();
 
             mgscSliderComponent._barColor = RANGE_BAR_COLOR;
-            mgscSliderComponent.Awake();
+            sliderObject.SetActive(wasActive);
 
             // Adding a wrapper to unselect automatically when the user cancels.
             var manualTextComponent = rangeButtonPrefab.GetComponentInChildren<TMP_InputField>(true);
