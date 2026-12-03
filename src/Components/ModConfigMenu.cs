@@ -117,6 +117,9 @@ namespace ModConfigMenu
                 _customTooltip.gameObject.SetActive(false);
             }
 
+            NavigationHelper.AddWrappers(gameObject);
+            gameObject.AddComponent<NavigationScroller>();
+
             ColorUtility.TryParseHtmlString(QUASI_COLOR_STANDARD, out QuasiStandardColor);
         }
 
@@ -136,6 +139,17 @@ namespace ModConfigMenu
         public void OnEnable()
         {
             StartCoroutine(AlignBackButton());
+            StartCoroutine(SelectShownMod());
+        }
+
+        private IEnumerator SelectShownMod()
+        {
+            yield return null;
+            if (SingletonMonoBehaviour<InputController>.Instance.Mode != InputController.InputMode.Controller) yield break;
+            var shownMod = ModListRoot.GetComponentsInChildren<Toggle>().FirstOrDefault(t => t.isOn);
+            var wrapper = shownMod != null ? shownMod.GetComponent<SelectableWrapper>() : null;
+            if (wrapper != null)
+                UI.Navigation.Select(wrapper);
         }
 
         private IEnumerator AlignBackButton()
@@ -186,6 +200,7 @@ namespace ModConfigMenu
                         $"\n{ex.StackTrace}");
                 }
             }
+            NavigationHelper.LinkVertically(ModListRoot);
             var shownMod = buttons.FirstOrDefault(b => b.Key != null && b.Key.isOn);
             if (shownMod.Value != null)
                 SwitchToMod(shownMod.Value);
@@ -346,6 +361,7 @@ namespace ModConfigMenu
         private void CreateNewMod(ModConfig modConfig)
         {
             var newRoot = BuildModConfig(modConfig);
+            NavigationHelper.LinkVertically(newRoot);
             ModsRoot.Add(modConfig.ModName, newRoot);
             CheckForChangesAndSwitchMod(modConfig, newRoot);
         }
@@ -634,6 +650,8 @@ namespace ModConfigMenu
             slider.maxValue = config.GetMax();
             slider.wholeNumbers = wholeNumbers;
             slider.value = Mathf.Clamp(initialValue, config.GetMin(), config.GetMax());
+            if (wrapper != null)
+                wrapper.SetSliderStep(wholeNumbers ? 1f : (config.GetMax() - config.GetMin()) / 100f);
 
             // Slider -> config + manual text
             slider.onValueChanged.AddListener((newVal) =>
